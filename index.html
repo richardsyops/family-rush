@@ -516,6 +516,23 @@
             border: 0;
         }
     </style>
+    <style>
+        :focus-visible {
+            outline: 3px solid currentColor;
+            outline-offset: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -668,10 +685,13 @@
                 animationId = requestAnimationFrame(drawParticles);
             }
 
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const isMobile = window.innerWidth < 768;
-            const particleCount = isMobile ? 60 : 120;
-            initParticles(particleCount);
-            drawParticles();
+            if (!prefersReducedMotion) {
+                const particleCount = isMobile ? 60 : 120;
+                initParticles(particleCount);
+                drawParticles();
+            }
 
             // ---------- FLOATING HEARTS ----------
             const heartsContainer = document.getElementById('heartsContainer');
@@ -693,10 +713,12 @@
                 }, 35000);
             }
 
-            for (let i = 0; i < (isMobile ? 8 : 16); i++) {
-                setTimeout(createHeart, i * 600);
+            if (!prefersReducedMotion) {
+                for (let i = 0; i < (isMobile ? 8 : 16); i++) {
+                    setTimeout(createHeart, i * 600);
+                }
+                setInterval(createHeart, isMobile ? 4000 : 2800);
             }
-            setInterval(createHeart, isMobile ? 4000 : 2800);
 
             // ---------- TYPEWRITER ----------
             const typewriterElement = document.getElementById('typewriterText');
@@ -713,7 +735,11 @@
                     } else {
                         setTimeout(() => {
                             isDeleting = true;
-                            setTimeout(typewriterLoop, 400);
+                            if (prefersReducedMotion) {
+                typewriterElement.textContent = fullText;
+            } else {
+                setTimeout(typewriterLoop, 400);
+            }
                         }, 2500);
                     }
                 } else {
