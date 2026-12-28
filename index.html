@@ -735,11 +735,7 @@
                     } else {
                         setTimeout(() => {
                             isDeleting = true;
-                            if (prefersReducedMotion) {
-                typewriterElement.textContent = fullText;
-            } else {
-                setTimeout(typewriterLoop, 400);
-            }
+                            setTimeout(typewriterLoop, 400);
                         }, 2500);
                     }
                 } else {
@@ -753,7 +749,12 @@
                     }
                 }
             }
-            setTimeout(typewriterLoop, 400);
+
+            if (prefersReducedMotion) {
+                typewriterElement.textContent = fullText;
+            } else {
+                setTimeout(typewriterLoop, 400);
+            }
 
             // ---------- SURPRISE MODAL ----------
             const modalOverlay = document.getElementById('modalOverlay');
